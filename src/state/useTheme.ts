@@ -67,7 +67,7 @@ export function useTheme(): [ThemeMode, (event?: MouseEvent<HTMLButtonElement>) 
 
     const maxX = Math.max(originX, window.innerWidth - originX);
     const maxY = Math.max(originY, window.innerHeight - originY);
-    const endRadius = Math.hypot(maxX, maxY);
+    const endRadius = Math.hypot(maxX, maxY) * 1.05;
 
     const transition = doc.startViewTransition(() => {
       document.documentElement.setAttribute('data-theme', nextTheme);
@@ -84,7 +84,8 @@ export function useTheme(): [ThemeMode, (event?: MouseEvent<HTMLButtonElement>) 
             ],
           },
           {
-            duration: 520,
+            duration: 380,
+            fill: 'forwards',
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             pseudoElement: '::view-transition-new(root)',
           },
