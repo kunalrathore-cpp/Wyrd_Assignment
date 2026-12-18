@@ -94,7 +94,206 @@ Every single screen — **Home**, **Before the Client Call**, and all **5 Module
 
 ---
 
-## 5. Why Vite + React, TypeScript & `pnpm`?
+## 5. System Design & Workflow Architecture
+
+Before writing component code, the application was designed around a strict 4-layer unidirectional flow and five separate workflow diagrams (updated to reflect the final `pushState`, `localStorage` persistence, and 5-accent architecture):
+
+### 5.1 High-Level System Architecture
+
+```mermaid
+flowchart TD
+    subgraph L1["Layer 1: Design System Foundation"]
+        T["Theme & 5-Accent Tokens (tokens.css: Yellowish Cream Light, Espresso Dark, 5 Accents, Type, Spacing)"]
+        C["8 Core Primitives + AccentPicker & Illustrations"]
+        T --> C
+    end
+
+    subgraph L2["Layer 2: Unified Data & Cross-App Selectors"]
+        D["Relational Studio Dataset (Clients, Projects, Invoices, Deals, Hiring Roles, Messages)"]
+        S["Pure Selectors (buildAttentionQueue, buildClientCallBrief, getModuleBadgeCounts)"]
+        D --> S
+    end
+
+    subgraph L3["Layer 3: Role, History & Persistence Engine"]
+        R["Role Lens (All 5 Apps vs Editor: Projects & Clients)"]
+        U["Browser History URL Sync (?view, ?role, ?client via pushState/popstate)"]
+        P["Cross-Tab LocalStorage (useTheme, useAccentTheme, useClearedItems)"]
+        U <--> R
+        P --> R
+    end
+
+    subgraph L4["Layer 4: Unified Shell & Screens (Composed ONLY from 8 Primitives)"]
+        SH["AppShell (Accent-Adaptive Sidebar + TopBar Role/Accent/Theme Switchers)"]
+        SC1["HomePage (Pulse Ring, 10 AM Sprint, Done Queue & Module Health)"]
+        SC2["ClientCallPage (Zero-Scroll Quote & Waiting Split + Cross-App Pull)"]
+        SC3["DesignSystemPage (Tokens, 5 Accents & 8 Interactive Primitives)"]
+        SC4["ModulePage (Projects, Clients, Finance, Hiring, Sales)"]
+        SH --> SC1
+        SH --> SC2
+        SH --> SC3
+        SH --> SC4
+    end
+
+    C --> SH
+    C --> SC1
+    C --> SC2
+    C --> SC3
+    C --> SC4
+    S --> SC1
+    S --> SC2
+    S --> SC4
+    R --> SH
+    R --> S
+```
+
+### 5.2 Workflow 1 — Navigation & Role-Scoping Flow
+
+```mermaid
+flowchart TD
+    Start["User Opens Wyrd Studio OS"] --> RoleCheck{"Active Role Lens"}
+
+    RoleCheck -->|"Ops Lead: All 5 Apps (Kunal)"| FullNav["Full Navigation: Home, Client Call, Design System + 5/5 Apps"]
+    RoleCheck -->|"Video Editor: 2 Apps (Pranav)"| ScopedNav["Focused Navigation: Home, Client Call, Design System + Projects & Clients (2/5)"]
+
+    FullNav --> RouteCheck["User Clicks Nav or Loads URL Param"]
+    ScopedNav --> RouteCheck
+
+    RouteCheck -->|"Permitted Route"| RenderView["Render View with Role-Filtered Selectors"]
+    RouteCheck -->|"Editor Opens Finance / Hiring / Sales"| Guard["Render Alert + EmptyState Guardrail with Open Projects CTA"]
+
+    RenderView --> QuickJump["Cross-App Jump (Home -> Client Call -> Source Module)"]
+    QuickJump --> UrlSync["Push ?view, ?role, ?client via History pushState"]
+```
+
+### 5.3 Workflow 2 — Cross-App Relational Data Model
+
+```mermaid
+erDiagram
+    CLIENT ||--o{ PROJECT_DELIVERABLE : "owns deliverables"
+    CLIENT ||--o{ FINANCE_INVOICE : "billed via"
+    CLIENT ||--o{ SALES_DEAL : "renews or upsells"
+    CLIENT ||--o{ HIRING_ROLE : "blocked by staffing"
+    CLIENT ||--|| CLIENT_MESSAGE : "latest quote from"
+
+    CLIENT {
+        string id
+        string name
+        string accountLeadInitials
+        string nextCallStartsIn
+        number retainerMonthlyInr
+    }
+    PROJECT_DELIVERABLE {
+        string id
+        string clientId
+        string title
+        enum waitingOn
+        string dueLabel
+    }
+    FINANCE_INVOICE {
+        string id
+        string clientId
+        string invoiceNo
+        number amountInr
+        enum waitingOn
+    }
+    SALES_DEAL {
+        string id
+        string clientId
+        string title
+        number valueInr
+        enum waitingOn
+    }
+    HIRING_ROLE {
+        string id
+        string clientId
+        string roleTitle
+        string candidateName
+        enum waitingOn
+    }
+    CLIENT_MESSAGE {
+        string id
+        string clientId
+        string senderName
+        string channel
+        string exactQuote
+    }
+```
+
+### 5.4 Workflow 3 — Screen 1: "Home" Daily Attention Triage
+
+```mermaid
+flowchart LR
+    Sources["5 App Streams: Projects + Clients + Finance + Hiring + Sales"] --> RoleFilter["Filter by Role Lens (All 5 or Editor 2-App)"]
+    RoleFilter --> ClearedSync["Subtract Persisted Cleared IDs (useClearedItems)"]
+    ClearedSync --> TriageSplit["Split & Rank: Waiting on Us vs Waiting on Client"]
+
+    TriageSplit --> KPIs["Top Bento: StudioPulseRing + Waiting on Us + Waiting on Client + Upcoming Call"]
+    TriageSplit --> Sprint["3 Pastel 10 AM Sprint Cards + Bottom Module Health Bars"]
+    TriageSplit --> FilterTabs["Tabs + Search Input"]
+
+    FilterTabs -->|"Needs Attention / Waiting on Us / Client"| Queue["Priority TableRows + Done Checkoff"]
+    FilterTabs -->|"Cleared Today"| ClearedTab["Cleared Wins List + Restore Option"]
+
+    Queue -->|"Click Done"| ClearedSync
+    Queue -->|"Click Row"| JumpTarget["Jump to Before Client Call or Source Module"]
+```
+
+### 5.5 Workflow 4 — Screen 2: "Before the Client Call (In 10 Mins)"
+
+```mermaid
+flowchart TD
+    PickClient["Select Client Pill (Default: Sunrise Foods - In 10 mins)"] --> AboveFold["Zero-Scroll Hero Band (Laptop 1280x800 & Mobile 375x812)"]
+
+    subgraph Hero["Visible Without Scrolling"]
+        LastSaid["Quote Alert: Last Thing the Client Said (Sender + Channel + Exact Quote)"]
+        WaitSplit["Split Cards: Waiting on Us vs Waiting on Client"]
+    end
+
+    AboveFold --> Hero
+    Hero --> CopyAction["Copy 30s Brief Clipboard Summary"]
+    AboveFold --> TabSwitch["Role-Aware Cross-App Tabs"]
+
+    TabSwitch -->|"Projects"| T1["Deliverables & Blockers"]
+    TabSwitch -->|"Finance (Ops Only)"| T2["Invoices & Retainers"]
+    TabSwitch -->|"Sales (Ops Only)"| T3["Renewals & Upsell Deals"]
+    TabSwitch -->|"Hiring & Crew (Ops Only)"| T4["Crew & Staffing Bottlenecks"]
+
+    T1 --> CallReady["Enter Client Call Informed in Under 10 Seconds"]
+    T2 --> CallReady
+    T3 --> CallReady
+    T4 --> CallReady
+```
+
+### 5.6 Workflow 5 — Design System & 5-Accent Theme Pipeline
+
+```mermaid
+flowchart LR
+    subgraph Tokens["1. Design Tokens & 5 Accents"]
+        TK1["Yellowish Cream Light & Espresso Dark Base + 5 Full-Layout Accents (Gold, Jade, Cobalt, Clay, Wine)"]
+        TK2["Type Scale (Newsreader, Inter, JetBrains Mono) + 4px Spacing Scale"]
+    end
+
+    subgraph Primitives["2. Core 8 Primitives (src/design-system/)"]
+        P1["Button, Input, StatusTag, Card, Tabs, TableRow, Alert, EmptyState"]
+    end
+
+    subgraph Consumers["3. Application Screens"]
+        DS["DesignSystemPage"]
+        HM["HomePage"]
+        CC["ClientCallPage"]
+        MD["ModulePage (5 Apps)"]
+    end
+
+    Tokens --> Primitives
+    Primitives --> DS
+    Primitives --> HM
+    Primitives --> CC
+    Primitives --> MD
+```
+
+---
+
+## 6. Why Vite + React, TypeScript & `pnpm`?
 
 - **Why Vite + React instead of plain HTML/CSS/JS?** Maintaining synchronized state across a global shell, role lens (`5/5` vs `2/5`), 5 switchable Light/Dark accent themes, persistent triage completion, and a cross-app Client Call view requires declarative state-to-UI composition and scoped CSS Modules without runtime overhead.
 - **Why TypeScript instead of JavaScript?** Strict compiler checks (`strict: true`, `noUncheckedIndexedAccess: true`, `erasableSyntaxOnly: true`) catch nullable lookups, invalid `SemanticTone` / `WaitingOwner` unions, and selector contract mismatches at build time (`tsc -b`).
@@ -102,17 +301,17 @@ Every single screen — **Home**, **Before the Client Call**, and all **5 Module
 
 ---
 
-## 6. How I Used Antigravity AI Agents (Human-Guided Workflow)
+## 7. How I Used Antigravity AI Agents (Human-Guided Workflow)
 
 I treated **Antigravity** as a structured engineering pair while acting as **system architect, UX reviewer, and quality controller** across every milestone:
 
-1. **System Design Before Code:** Mapped the 4-layer architecture, role visibility matrix, cross-app entity graph, and zero-scroll Client Call layout using separate Mermaid workflow diagrams before touching components.
-2. **Atomic Step-by-Step Build & Reviews:** Enforced gated progression across Foundation tokens (`4c6eafe`), the 8-component Design System (`0eea675`), Unified Shell + Creative Home Dashboard + 5-Accent Theme Engine, and Before Client Call Prep — reviewing code modularity, refactoring monolithic files into small section components, removing inline styles, and replacing initial pink/plum palettes with authentic yellowish-cream Light & brownish-espresso Dark defaults (`Kunal` studio identity).
+1. **System Design Before Code:** Mapped the 4-layer architecture, role visibility matrix, cross-app entity graph, and zero-scroll Client Call layout using the separate Mermaid workflow diagrams above before touching components.
+2. **Atomic Step-by-Step Build & Reviews:** Enforced gated progression across Foundation tokens (`4c6eafe`), the 8-component Design System (`0eea675`), Unified Shell + Creative Home Dashboard + 5-Accent Theme Engine, Before Client Call Prep, and State/CLS optimization — reviewing code modularity, refactoring monolithic files into small section components, removing inline styles, and replacing initial pink/plum palettes with authentic yellowish-cream Light & brownish-espresso Dark defaults (`Kunal` studio identity).
 3. **Browser Subagent & Lighthouse QA:** Used `.agents/skills` checklists (`oxlint` 0 warnings, `tsc -b` strict, GPU-composited motion) and live Chromium verification across `320px`, `375px`, `768px`, and `1280px` viewports to verify zero horizontal overflow, browser history sync, zero-scroll quote bounds, and `100 / 100 / 100 / 100` Lighthouse scores.
 
 ---
 
-## 7. Project Structure & Running Locally
+## 8. Project Structure & Running Locally
 
 ```text
 src/
