@@ -40,9 +40,9 @@
   background: var(--status-success-bg);
 }
 
-.plum {
-  color: var(--status-plum-text);
-  background: var(--status-plum-bg);
+.gold {
+  color: var(--status-gold-text);
+  background: var(--status-gold-bg);
 }
 
 .neutral {

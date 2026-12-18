@@ -44,12 +44,12 @@ export function ComponentsSection() {
       <Alert tone="info" title="Live Interactive State" description={lastClicked} />
 
       <div className={styles.twoCol}>
-        <Card title="Button" subtitle="Primary plum, warm amber accent, secondary & ghost">
+        <Card title="Button" subtitle="Primary espresso/gold, accent gold, secondary & ghost">
           <div className={styles.buttonRow}>
             <Button
               variant="primary"
               rightIcon={<ArrowRightIcon />}
-              onClick={() => setLastClicked('Clicked Primary Plum button ("Start Client Call").')}
+              onClick={() => setLastClicked('Clicked Primary button ("Start Client Call").')}
             >
               Start Client Call
             </Button>
@@ -102,7 +102,7 @@ export function ComponentsSection() {
               </StatusTag>
               <StatusTag tone="info">Client review</StatusTag>
               <StatusTag tone="success">Paid · On track</StatusTag>
-              <StatusTag tone="plum">Studio Priority</StatusTag>
+              <StatusTag tone="gold">Studio Priority</StatusTag>
               <StatusTag tone="neutral">Draft</StatusTag>
             </div>
           </div>
@@ -110,11 +110,11 @@ export function ComponentsSection() {
       </div>
 
       <div className={styles.cardGallery}>
-        <Card tone="hero" padding="md" eyebrow="Hero Plum KPI" title="Revenue Pending">
+        <Card tone="hero" padding="md" eyebrow="Hero Espresso KPI" title="Revenue Pending">
           <p className={styles.heroMetric}>₹4,80,000</p>
           <p className={styles.heroHint}>Across 3 active client retainers</p>
         </Card>
-        <Card tone="rose" padding="md" eyebrow="Projects" title="Blocked">
+        <Card tone="ochre" padding="md" eyebrow="Projects" title="Blocked">
           <p className={styles.cardMetric}>4 jobs</p>
           <p className={styles.cardHint}>Waiting on internal prep</p>
         </Card>
@@ -159,7 +159,7 @@ export function ComponentsSection() {
                 }
                 tags={
                   <>
-                    <StatusTag tone="plum">{row.appLabel}</StatusTag>
+                    <StatusTag tone="gold">{row.appLabel}</StatusTag>
                     <StatusTag tone={row.waitingTone} withDot>
                       {row.waitingLabel}
                     </StatusTag>

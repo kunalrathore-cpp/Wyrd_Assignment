@@ -1,4 +1,6 @@
 import { Card } from '../../design-system';
+import { ACCENT_THEMES, type AccentThemeId } from '../../design-system/accentThemes';
+import { cx } from '../../design-system/cx';
 import {
   COLOR_TOKENS,
   PASTEL_SURFACE_TOKENS,
@@ -7,16 +9,47 @@ import {
 } from '../../design-system/tokenRegistry';
 import styles from '../DesignSystemPage.module.css';
 
-/** Displays live semantic colour swatches, pastel module tints, type scale, and spacing tokens. */
-export function FoundationsSection() {
+interface FoundationsSectionProps {
+  accent: AccentThemeId;
+  onChangeAccent: (accent: AccentThemeId) => void;
+}
+
+/** Displays interactive accent presets, colour swatches, pastel tints, type scale, and spacing tokens. */
+export function FoundationsSection({ accent, onChangeAccent }: FoundationsSectionProps) {
   return (
     <>
       <section className={styles.section} aria-label="Colour tokens">
         <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>1. Colour Palette & Pastel Tints</h2>
+          <h2 className={styles.sectionTitle}>1. Colour Palette & Module Tints</h2>
           <span className={styles.sectionMeta}>
-            Light & Dark WCAG AA tokens defined in <code>tokens.css</code>
+            Light (Yellowish Cream) & Dark (Brownish Espresso) tokens in <code>tokens.css</code>
           </span>
+        </div>
+
+        <div className={styles.accentGrid} role="radiogroup" aria-label="Switchable accent theme presets">
+          {ACCENT_THEMES.map((preset) => {
+            const isActive = accent === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                role="radio"
+                aria-checked={isActive}
+                className={cx(styles.accentTile, isActive && styles.accentTileActive)}
+                onClick={() => onChangeAccent(preset.id)}
+              >
+                <span
+                  className={styles.accentDot}
+                  style={{ background: preset.lightSwatch }}
+                  aria-hidden="true"
+                />
+                <div className={styles.swatchMeta}>
+                  <p className={styles.swatchName}>{preset.label}</p>
+                  <p className={styles.swatchUsage}>{preset.tagline}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
 
         <div className={styles.swatchGrid}>

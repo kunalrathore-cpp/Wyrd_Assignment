@@ -50,7 +50,7 @@ const MODULE_COPY: Record<
     eyebrow: 'Projects · Deliverables & Shoots',
     title: 'Active Production Deliverables',
     subtitle: 'All active studio shoots, edits, sound mixes, and client reviews in one place.',
-    cardTone: 'rose',
+    cardTone: 'ochre',
   },
   clients: {
     eyebrow: 'Clients · Accounts & Threads',
@@ -68,7 +68,7 @@ const MODULE_COPY: Record<
     eyebrow: 'Hiring · Crew & Bench',
     title: 'Crew & Freelance Pipeline',
     subtitle: 'Spot staffing bottlenecks tied directly to active client shoots and edits.',
-    cardTone: 'lavender',
+    cardTone: 'clay',
   },
   sales: {
     eyebrow: 'Sales · Renewals & Upsells',

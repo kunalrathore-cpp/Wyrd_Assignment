@@ -1,5 +1,5 @@
 .heroIllus {
-  width: 196px;
+  width: 164px;
   height: auto;
   flex-shrink: 0;
   animation: gentleFloat 5s ease-in-out infinite;
@@ -24,8 +24,8 @@
 
 .ringWrap {
   position: relative;
-  width: 78px;
-  height: 78px;
+  width: 72px;
+  height: 72px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -33,8 +33,8 @@
 }
 
 .ringSvg {
-  width: 78px;
-  height: 78px;
+  width: 72px;
+  height: 72px;
   transform: rotate(-90deg);
 }
 
@@ -64,7 +64,7 @@
 
 .ringPercent {
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1;
   color: var(--ink);
@@ -72,13 +72,13 @@
 
 .ringCaption {
   margin-top: 2px;
-  font-size: 9.5px;
+  font-size: 9px;
   color: var(--muted);
 }
 
 .medallion {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-md);
   display: inline-flex;
   align-items: center;
@@ -87,10 +87,10 @@
   flex-shrink: 0;
 }
 
-.medallion_rose {
-  background: var(--tint-rose-bg);
-  border-color: var(--tint-rose-border);
-  color: var(--tint-rose-icon);
+.medallion_ochre {
+  background: var(--tint-ochre-bg);
+  border-color: var(--tint-ochre-border);
+  color: var(--tint-ochre-icon);
 }
 
 .medallion_sage {
@@ -111,14 +111,20 @@
   color: var(--tint-amber-icon);
 }
 
-.medallion_lavender {
-  background: var(--tint-lavender-bg);
-  border-color: var(--tint-lavender-border);
-  color: var(--tint-lavender-icon);
+.medallion_clay {
+  background: var(--tint-clay-bg);
+  border-color: var(--tint-clay-border);
+  color: var(--tint-clay-icon);
 }
 
-.medallion_plum {
-  background: var(--status-plum-bg);
-  border-color: color-mix(in srgb, var(--brand-primary) 22%, transparent);
-  color: var(--status-plum-text);
+.medallion_gold {
+  background: var(--status-gold-bg);
+  border-color: color-mix(in srgb, var(--status-gold-text) 22%, transparent);
+  color: var(--status-gold-text);
+}
+
+@media (max-width: 640px) {
+  .heroIllus {
+    width: 136px;
+  }
 }

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import {
+  AccentPicker,
   Alert,
   Button,
   EmptyState,
   Tabs,
   type TabItem,
 } from '../design-system';
+import type { AccentThemeId } from '../design-system/accentThemes';
 import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from '../design-system/Icons';
 import { SidebarStudioArtwork } from '../design-system/Illustrations';
 import { cx } from '../design-system/cx';
@@ -13,15 +15,21 @@ import type { ThemeMode } from '../state/useTheme';
 import type { RoleLens, WorkspaceView } from '../types/studio';
 import { getModuleBadgeCounts, isViewAllowedForRole } from '../utils/selectors';
 import styles from './AppShell.module.css';
-import { MODULE_NAV_ITEMS, VIEW_TITLES, WORKSPACE_NAV_ITEMS } from './navConfig';
+import {
+  getVisibleModuleNavItems,
+  VIEW_TITLES,
+  WORKSPACE_NAV_ITEMS,
+} from './navConfig';
 
 interface AppShellProps {
   view: WorkspaceView;
   role: RoleLens;
   theme: ThemeMode;
+  accent: AccentThemeId;
   onSelectView: (view: WorkspaceView) => void;
   onChangeRole: (role: RoleLens) => void;
   onToggleTheme: (event?: MouseEvent<HTMLButtonElement>) => void;
+  onChangeAccent: (accent: AccentThemeId) => void;
   children: ReactNode;
 }
 
@@ -30,23 +38,23 @@ const ROLE_TABS: readonly TabItem<RoleLens>[] = [
   { id: 'editor', label: 'Editor · 2 Apps' },
 ];
 
-/** Unified Deep Plum sidebar & role-scoped shell wrapping all five Wyrd tools. */
+/** Unified Espresso-Gold sidebar & role-scoped shell wrapping all five Wyrd tools. */
 export function AppShell({
   view,
   role,
   theme,
+  accent,
   onSelectView,
   onChangeRole,
   onToggleTheme,
+  onChangeAccent,
   children,
 }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const badgeCounts = getModuleBadgeCounts(role);
-  const visibleModules = MODULE_NAV_ITEMS.filter(
-    (item) => role === 'all' || item.module === 'projects' || item.module === 'clients',
-  );
+  const visibleModules = getVisibleModuleNavItems(role);
   const isAllowedView = isViewAllowedForRole(view, role);
 
   const closeSidebar = () => {
@@ -191,13 +199,17 @@ export function AppShell({
           </div>
 
           <div className={styles.topRight}>
-            <Tabs
-              ariaLabel="Role workspace lens"
-              items={ROLE_TABS}
-              activeId={role}
-              onChange={onChangeRole}
-              className={styles.roleTabs}
-            />
+            <div className={styles.controlsPair}>
+              <Tabs
+                ariaLabel="Role workspace lens"
+                items={ROLE_TABS}
+                activeId={role}
+                onChange={onChangeRole}
+                className={styles.roleTabs}
+              />
+
+              <AccentPicker value={accent} onChange={onChangeAccent} />
+            </div>
 
             <Button
               variant="secondary"

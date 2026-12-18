@@ -39,7 +39,7 @@ export function ClientCallPreview({ role, clientId, onSelectView }: ClientCallPr
           <StatusTag tone="warning" withDot>
             Waiting on client: {brief.waitingOnClient.length}
           </StatusTag>
-          <StatusTag tone="plum">Projects: {brief.projects.length}</StatusTag>
+          <StatusTag tone="gold">Projects: {brief.projects.length}</StatusTag>
           {role === 'all' && <StatusTag tone="info">Invoices: {brief.invoices.length}</StatusTag>}
           {role === 'all' && <StatusTag tone="success">Deals: {brief.deals.length}</StatusTag>}
         </div>

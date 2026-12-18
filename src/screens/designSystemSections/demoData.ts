@@ -51,7 +51,7 @@ export const DEMO_ROWS: readonly DemoRow[] = [
     app: 'finance',
     appLabel: 'Finance',
     title: 'Sunrise Foods — Q4 Reel Retainer Invoice',
-    subtitle: 'Finance · Sent Nov 10 · Account Lead: Riya',
+    subtitle: 'Finance · Sent Nov 10 · Account Lead: Kunal',
     waitingLabel: 'Waiting on client',
     waitingTone: 'warning',
     statusLabel: 'Overdue',

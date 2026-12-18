@@ -13,8 +13,8 @@
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: 20px 14px 20px;
+  gap: var(--space-4);
+  padding: 16px 12px 16px;
   background: linear-gradient(180deg, var(--bg-sidebar-start) 0%, var(--bg-sidebar-end) 100%);
   color: var(--sidebar-ink);
   border-right: 1px solid var(--sidebar-border);
@@ -30,7 +30,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 2px 6px 14px;
+  padding: 2px 6px 12px;
   border-bottom: 1px solid var(--sidebar-border);
 }
 
@@ -105,8 +105,8 @@
 .scopePill {
   padding: 1px 6px;
   border-radius: var(--radius-pill);
-  background: rgba(245, 196, 0, 0.2);
-  color: #ffe37a;
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-ink);
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.02em;
@@ -118,7 +118,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 10px;
+  padding: 8px 10px;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
@@ -245,7 +245,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--brand-gold);
+  background: var(--brand-gold-bright);
   flex-shrink: 0;
 }
 
@@ -262,7 +262,15 @@
 .topRight {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.controlsPair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .main {
@@ -271,7 +279,7 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: clamp(16px, 3vw, 28px) clamp(14px, 3vw, 28px) 56px;
+  padding: clamp(14px, 2vw, 20px) clamp(14px, 2.4vw, 24px) 40px;
 }
 
 .guardWrap {
@@ -331,7 +339,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'left theme'
-      'role role';
+      'controls controls';
     gap: 8px 10px;
   }
 
@@ -343,9 +351,10 @@
     display: contents;
   }
 
-  .roleTabs {
-    grid-area: role;
+  .controlsPair {
+    grid-area: controls;
     width: 100%;
+    justify-content: space-between;
   }
 
   .themeButton {

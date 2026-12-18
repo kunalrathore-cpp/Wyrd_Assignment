@@ -84,12 +84,12 @@
 }
 
 .quote {
-  border-color: var(--tint-rose-border);
-  border-left: 4px solid var(--brand-primary);
-  background: var(--tint-rose-bg);
+  border-color: var(--tint-ochre-border);
+  border-left: 4px solid var(--brand-gold);
+  background: var(--tint-ochre-bg);
 }
 .quote .icon {
-  color: var(--brand-primary);
+  color: var(--tint-ochre-icon);
 }
 .quote .title {
   color: var(--ink);

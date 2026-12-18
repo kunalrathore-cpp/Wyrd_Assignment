@@ -11,7 +11,7 @@ export type RoleLens = 'all' | 'editor';
 export type WaitingOwner = 'us' | 'client';
 
 /** Semantic colour tone mapped strictly to Design System StatusTag & Alert tokens. */
-export type SemanticTone = 'danger' | 'warning' | 'info' | 'success' | 'plum' | 'neutral';
+export type SemanticTone = 'danger' | 'warning' | 'info' | 'success' | 'gold' | 'neutral';
 
 export interface TeamMember {
   id: string;

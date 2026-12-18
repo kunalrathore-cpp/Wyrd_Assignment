@@ -1,0 +1,74 @@
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.swatchButton {
+  position: relative;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.swatchButton:hover {
+  transform: scale(1.16);
+}
+
+.swatchButton:active {
+  transform: scale(0.94);
+}
+
+.swatchActive {
+  transform: scale(1.12);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2px var(--bg-surface),
+    0 0 0 3.5px var(--brand-primary);
+}
+
+.swatch_gold {
+  background: #f5c400;
+}
+
+.swatch_emerald {
+  background: #207447;
+}
+
+.swatch_cobalt {
+  background: #2560b5;
+}
+
+.swatch_terracotta {
+  background: #c24b24;
+}
+
+.swatch_plum {
+  background: #7d2448;
+}
+
+:global([data-theme='dark']) .swatch_emerald {
+  background: #60d692;
+}
+
+:global([data-theme='dark']) .swatch_cobalt {
+  background: #7ab6ff;
+}
+
+:global([data-theme='dark']) .swatch_terracotta {
+  background: #ff9470;
+}
+
+:global([data-theme='dark']) .swatch_plum {
+  background: #f08cb4;
+}

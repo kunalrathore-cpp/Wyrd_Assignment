@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cx } from '../cx';
 import styles from './Card.module.css';
 
-export type CardTone = 'default' | 'hero' | 'rose' | 'sage' | 'sky' | 'amber' | 'lavender';
+export type CardTone = 'default' | 'hero' | 'ochre' | 'sage' | 'sky' | 'amber' | 'clay';
 export type CardPadding = 'sm' | 'md' | 'lg';
 
 export interface CardProps {
@@ -17,7 +17,7 @@ export interface CardProps {
   children: ReactNode;
 }
 
-/** Surface container with hero plum gradient and pastel module variants. */
+/** Surface container with hero espresso gradient and warm sunlit tint variants. */
 export function Card({
   tone = 'default',
   padding = 'md',

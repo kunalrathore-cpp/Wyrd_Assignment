@@ -9,7 +9,8 @@ import {
   UsersIcon,
   WalletIcon,
 } from '../design-system/Icons';
-import type { AppModule, WorkspaceView } from '../types/studio';
+import type { AppModule, RoleLens, WorkspaceView } from '../types/studio';
+import { isModuleAllowed } from '../utils/selectors';
 
 export interface NavItemConfig {
   id: WorkspaceView;
@@ -88,3 +89,8 @@ export const VIEW_TITLES: Record<WorkspaceView, string> = {
   hiring: 'Hiring',
   sales: 'Sales',
 };
+
+/** Returns only module nav items permitted for the active role lens. */
+export function getVisibleModuleNavItems(role: RoleLens): readonly NavItemConfig[] {
+  return MODULE_NAV_ITEMS.filter((item) => !item.module || isModuleAllowed(item.module, role));
+}

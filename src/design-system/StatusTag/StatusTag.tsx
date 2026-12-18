@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cx } from '../cx';
 import styles from './StatusTag.module.css';
 
-export type StatusTagTone = 'danger' | 'warning' | 'info' | 'success' | 'plum' | 'neutral';
+export type StatusTagTone = 'danger' | 'warning' | 'info' | 'success' | 'gold' | 'neutral';
 
 export interface StatusTagProps {
   tone?: StatusTagTone;

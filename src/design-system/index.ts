@@ -1,3 +1,4 @@
+export { AccentPicker, type AccentPickerProps } from './AccentPicker/AccentPicker';
 export { Alert, type AlertProps, type AlertTone } from './Alert/Alert';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button/Button';
 export { Card, type CardPadding, type CardProps, type CardTone } from './Card/Card';

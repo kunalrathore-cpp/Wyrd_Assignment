@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { Tabs } from '../design-system';
+import type { AccentThemeId } from '../design-system/accentThemes';
 import styles from './DesignSystemPage.module.css';
 import { ComponentsSection } from './designSystemSections/ComponentsSection';
 import { SECTION_TABS, type ShowcaseSection } from './designSystemSections/demoData';
 import { FoundationsSection } from './designSystemSections/FoundationsSection';
 
-/** Dedicated Design System page documenting colours, typography, spacing, and all 8 UI primitives. */
-export function DesignSystemPage() {
+interface DesignSystemPageProps {
+  accent: AccentThemeId;
+  onChangeAccent: (accent: AccentThemeId) => void;
+}
+
+/** Dedicated Design System page documenting colours, accent themes, typography, spacing, and 8 primitives. */
+export function DesignSystemPage({ accent, onChangeAccent }: DesignSystemPageProps) {
   const [section, setSection] = useState<ShowcaseSection>('all');
 
   const showFoundations = section === 'all' || section === 'foundations';
@@ -19,9 +25,8 @@ export function DesignSystemPage() {
           <p className={styles.eyebrow}>Wyrd Studio OS · Design System</p>
           <h1 className={styles.title}>One Visual Language Across Five Apps</h1>
           <p className={styles.subtitle}>
-            Warm ivory canvas, deep plum leadership accents, amber highlights, pastel module cards,
-            and strictly 8 reusable primitives powering Home, Client Call, Projects, Clients,
-            Finance, Hiring, and Sales.
+            Warm buttery cream canvas (Light) & roasted espresso-brown dark mode, 5 switchable
+            accent themes, sunlit tints, and strictly 8 reusable primitives powering all five apps.
           </p>
         </div>
 
@@ -33,7 +38,7 @@ export function DesignSystemPage() {
         />
       </header>
 
-      {showFoundations && <FoundationsSection />}
+      {showFoundations && <FoundationsSection accent={accent} onChangeAccent={onChangeAccent} />}
       {showComponents && <ComponentsSection />}
     </div>
   );

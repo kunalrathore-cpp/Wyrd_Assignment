@@ -14,24 +14,23 @@ import {
   AlertTriangleIcon,
   ArrowRightIcon,
   CheckCircleIcon,
-  FolderKanbanIcon,
   MessageQuoteIcon,
   PhoneCallIcon,
   SearchIcon,
   SparklesIcon,
-  WalletIcon,
 } from '../design-system/Icons';
 import {
   HeroDeskIllustration,
   IconMedallion,
   StudioPulseRing,
-  type MedallionTone,
 } from '../design-system/Illustrations';
 import { CLIENTS } from '../data/studioOsData';
-import { MODULE_NAV_ITEMS } from '../shell/navConfig';
+import { getVisibleModuleNavItems } from '../shell/navConfig';
 import type { RoleLens, WorkspaceView } from '../types/studio';
 import { buildAttentionQueue, splitByWaitingOwner } from '../utils/selectors';
 import styles from './HomePage.module.css';
+import { HomeBottomGrid } from './homeSections/HomeBottomGrid';
+import { HomeSprintSection } from './homeSections/HomeSprintSection';
 
 interface HomePageProps {
   role: RoleLens;
@@ -41,15 +40,7 @@ interface HomePageProps {
 
 type HomeQueueTab = 'all' | 'us' | 'client' | 'cleared';
 
-const MODULE_TONES: Record<string, MedallionTone> = {
-  projects: 'rose',
-  clients: 'sky',
-  finance: 'sage',
-  hiring: 'lavender',
-  sales: 'amber',
-};
-
-/** Screen 1 — Daily 10 AM Studio Triage across all active apps with interactive progress pulse. */
+/** Screen 1 — Daily 10 AM Studio Triage across active apps with interactive progress pulse. */
 export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps) {
   const [queueTab, setQueueTab] = useState<HomeQueueTab>('all');
   const [query, setQuery] = useState('');
@@ -74,11 +65,9 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
     [activeItems],
   );
 
-  // Baseline completed studio momentum + interactive boosts as items are cleared
   const readinessPct = useMemo(() => {
     const total = Math.max(allItems.length, 1);
-    const baseDone = Math.round(((total - activeItems.length + 7) / (total + 7)) * 100);
-    return Math.min(100, baseDone);
+    return Math.min(100, Math.round(((total - activeItems.length + 7) / (total + 7)) * 100));
   }, [allItems.length, activeItems.length]);
 
   const queueTabs: readonly TabItem<HomeQueueTab>[] = [
@@ -108,9 +97,7 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
   }, [queueTab, waitingOnUs, waitingOnClient, clearedItems, activeItems, query]);
 
   const nextCallClient = CLIENTS[0]!;
-  const visibleNavModules = MODULE_NAV_ITEMS.filter(
-    (item) => role === 'all' || item.module === 'projects' || item.module === 'clients',
-  );
+  const visibleModules = useMemo(() => getVisibleModuleNavItems(role), [role]);
 
   const handleMarkDone = (id: string, title: string) => {
     setClearedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
@@ -122,20 +109,22 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
     setCelebrationNote(null);
   };
 
+  const handleResetAllCleared = () => {
+    setClearedIds([]);
+    setCelebrationNote(null);
+    setQueueTab('all');
+  };
+
   const pulseMetrics = useMemo(
     () =>
-      visibleNavModules.map((mod) => {
+      visibleModules.map((mod) => {
         const modTotal = allItems.filter((item) => item.sourceApp === mod.module).length;
         const modOpen = activeItems.filter((item) => item.sourceApp === mod.module).length;
-        const pct = modTotal === 0 ? 100 : Math.round(((modTotal - modOpen + 3) / (modTotal + 3)) * 100);
-        return {
-          id: mod.id,
-          label: mod.label,
-          pct,
-          openCount: modOpen,
-        };
+        const pct =
+          modTotal === 0 ? 100 : Math.round(((modTotal - modOpen + 3) / (modTotal + 3)) * 100);
+        return { id: mod.id, label: mod.label, pct, openCount: modOpen };
       }),
-    [visibleNavModules, allItems, activeItems],
+    [visibleModules, allItems, activeItems],
   );
 
   return (
@@ -144,12 +133,12 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
         <div className={styles.greetingCopy}>
           <div className={styles.eyebrowRow}>
             <p className={styles.eyebrow}>Wyrd Studio OS · 10:00 AM Standup</p>
-            <StatusTag tone="plum" icon={<SparklesIcon width={11} height={11} />}>
+            <StatusTag tone="gold" icon={<SparklesIcon width={11} height={11} />}>
               {role === 'all' ? 'All 5 Apps Unified' : 'Video Editor · 2-App Focus'}
             </StatusTag>
           </div>
           <h1 className={styles.greetingTitle}>
-            {role === 'all' ? 'Good morning, Riya 👋' : 'Good morning, Pranav 👋'}
+            {role === 'all' ? 'Good morning, Kunal 👋' : 'Good morning, Pranav 👋'}
           </h1>
           <p className={styles.greetingSub}>
             {role === 'all'
@@ -162,13 +151,13 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
       </section>
 
       <section className={styles.kpiGrid} aria-label="Daily pulse overview">
-        <Card padding="md">
-          <div className={styles.ringCardInner}>
-            <div className={styles.ringCopy}>
+        <Card padding="sm">
+          <div className={styles.kpiCardInner}>
+            <div className={styles.kpiTextBlock}>
               <h2 className="sr-only">Daily Sprint Readiness</h2>
               <StatusTag tone="success">Studio Pulse</StatusTag>
               <p className={styles.kpiHint}>
-                {activeItems.length} open items across {visibleNavModules.length} apps
+                {activeItems.length} open across {visibleModules.length} apps
               </p>
               <Button variant="ghost" size="sm" onClick={() => setQueueTab('all')}>
                 View queue →
@@ -178,158 +167,55 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
           </div>
         </Card>
 
-        <Card
-          padding="md"
-          onClick={() => setQueueTab('us')}
-          eyebrow="Waiting on Us"
-        >
+        <Card padding="sm" onClick={() => setQueueTab('us')} eyebrow="Waiting on Us">
           <div className={styles.kpiStatRow}>
-            <IconMedallion tone="rose">
+            <IconMedallion tone="ochre">
               <AlertTriangleIcon />
             </IconMedallion>
-            <div>
+            <div className={styles.kpiTextBlock}>
               <p className={styles.kpiNumber}>{waitingOnUs.length}</p>
               <p className={styles.kpiHint}>Needs team action</p>
+              <span className={styles.kpiActionLink}>Filter blockers →</span>
             </div>
           </div>
         </Card>
 
-        <Card
-          padding="md"
-          onClick={() => setQueueTab('client')}
-          eyebrow="Waiting on Client"
-        >
+        <Card padding="sm" onClick={() => setQueueTab('client')} eyebrow="Waiting on Client">
           <div className={styles.kpiStatRow}>
             <IconMedallion tone="amber">
               <MessageQuoteIcon />
             </IconMedallion>
-            <div>
+            <div className={styles.kpiTextBlock}>
               <p className={styles.kpiNumber}>{waitingOnClient.length}</p>
               <p className={styles.kpiHint}>Approvals & payments</p>
+              <span className={styles.kpiActionLink}>View pending →</span>
             </div>
           </div>
         </Card>
 
-        <Card
-          tone="hero"
-          padding="md"
-          eyebrow="Upcoming Call"
-          headerAction={<PhoneCallIcon />}
-        >
-          <p className={styles.kpiHeroNumber}>{nextCallClient.nextCallStartsIn}</p>
-          <p className={styles.kpiHeroHint}>{nextCallClient.name} · Weekly Sync</p>
-          <Button
-            variant="accent"
-            size="sm"
-            rightIcon={<ArrowRightIcon />}
-            onClick={() => onOpenClientCall(nextCallClient.id)}
-          >
-            Prep Call Now
-          </Button>
+        <Card tone="hero" padding="sm" eyebrow="Upcoming Call" headerAction={<PhoneCallIcon />}>
+          <div className={styles.kpiCardInner}>
+            <div className={styles.kpiTextBlock}>
+              <p className={styles.kpiHeroNumber}>{nextCallClient.nextCallStartsIn}</p>
+              <p className={styles.kpiHeroHint}>{nextCallClient.name}</p>
+            </div>
+            <Button
+              variant="accent"
+              size="sm"
+              rightIcon={<ArrowRightIcon />}
+              onClick={() => onOpenClientCall(nextCallClient.id)}
+            >
+              Prep Call
+            </Button>
+          </div>
         </Card>
       </section>
 
-      <Card
-        title="Recommended for your 10 AM sprint"
-        subtitle="High-impact actions selected across your active modules"
-        headerAction={
-          <Button variant="ghost" size="sm" onClick={() => onSelectView('design-system')}>
-            Design System →
-          </Button>
-        }
-      >
-        <div className={styles.sprintGrid}>
-          <Card tone="rose" padding="md">
-            <div className={styles.sprintCardBody}>
-              <IconMedallion tone="rose">
-                <PhoneCallIcon />
-              </IconMedallion>
-              <div>
-                <h3 className={styles.sprintTitle}>Prep Sunrise Foods call</h3>
-                <p className={styles.sprintDesc}>
-                  Call starts in 10 mins — review Aarav’s 9:15 AM trim note before joining.
-                </p>
-              </div>
-              <Button
-                variant="primary"
-                size="sm"
-                rightIcon={<ArrowRightIcon />}
-                onClick={() => onOpenClientCall('sunrise-foods')}
-              >
-                Open Call Brief
-              </Button>
-            </div>
-          </Card>
-
-          <Card tone="sky" padding="md">
-            <div className={styles.sprintCardBody}>
-              <IconMedallion tone="sky">
-                <FolderKanbanIcon />
-              </IconMedallion>
-              <div>
-                <h3 className={styles.sprintTitle}>Unblock Bloom shoot props</h3>
-                <p className={styles.sprintDesc}>
-                  4d overdue in Projects — Bloom warehouse is waiting on our final SKU sheet.
-                </p>
-              </div>
-              <Button
-                variant="primary"
-                size="sm"
-                rightIcon={<ArrowRightIcon />}
-                onClick={() => onSelectView('projects')}
-              >
-                Open Projects
-              </Button>
-            </div>
-          </Card>
-
-          {role === 'all' ? (
-            <Card tone="sage" padding="md">
-              <div className={styles.sprintCardBody}>
-                <IconMedallion tone="sage">
-                  <WalletIcon />
-                </IconMedallion>
-                <div>
-                  <h3 className={styles.sprintTitle}>Follow up ₹2.55L overdue</h3>
-                  <p className={styles.sprintDesc}>
-                    Sunrise Foods (#402) and Northwind (#415) invoices awaiting client payment.
-                  </p>
-                </div>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  rightIcon={<ArrowRightIcon />}
-                  onClick={() => onSelectView('finance')}
-                >
-                  Open Finance
-                </Button>
-              </div>
-            </Card>
-          ) : (
-            <Card tone="sage" padding="md">
-              <div className={styles.sprintCardBody}>
-                <IconMedallion tone="sage">
-                  <CheckCircleIcon />
-                </IconMedallion>
-                <div>
-                  <h3 className={styles.sprintTitle}>Trim Sunrise 15s end slate</h3>
-                  <p className={styles.sprintDesc}>
-                    2-second end-slate edit requested today before the 1:00 PM final export.
-                  </p>
-                </div>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  rightIcon={<ArrowRightIcon />}
-                  onClick={() => onOpenClientCall('sunrise-foods')}
-                >
-                  View Client Note
-                </Button>
-              </div>
-            </Card>
-          )}
-        </div>
-      </Card>
+      <HomeSprintSection
+        role={role}
+        onSelectView={onSelectView}
+        onOpenClientCall={onOpenClientCall}
+      />
 
       {celebrationNote && (
         <Alert
@@ -349,6 +235,7 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
       )}
 
       <Card
+        padding="sm"
         title="Today’s Cross-App Attention Queue"
         subtitle="Clear team blockers or jump directly to any client’s call brief"
       >
@@ -398,7 +285,7 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
                   }
                   tags={
                     <>
-                      <StatusTag tone="plum">{item.sourceApp}</StatusTag>
+                      <StatusTag tone="gold">{item.sourceApp}</StatusTag>
                       <StatusTag tone={item.waitingOn === 'us' ? 'danger' : 'warning'} withDot>
                         {item.waitingOn === 'us' ? 'Waiting on us' : 'Waiting on client'}
                       </StatusTag>
@@ -407,11 +294,7 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
                   }
                   rowAction={
                     isCleared ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleUndoClear(item.id)}
-                      >
+                      <Button variant="ghost" size="sm" onClick={() => handleUndoClear(item.id)}>
                         Restore
                       </Button>
                     ) : (
@@ -443,15 +326,7 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
             }
             action={
               clearedIds.length > 0 ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setClearedIds([]);
-                    setCelebrationNote(null);
-                    setQueueTab('all');
-                  }}
-                >
+                <Button variant="secondary" size="sm" onClick={handleResetAllCleared}>
                   Restore Demo Items
                 </Button>
               ) : (
@@ -471,93 +346,13 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
         )}
       </Card>
 
-      <div className={styles.bottomGrid}>
-        <Card
-          title="Module Health"
-          subtitle="Live sprint progress by app"
-          headerAction={
-            <Button variant="ghost" size="sm" onClick={() => onSelectView('projects')}>
-              Explore →
-            </Button>
-          }
-        >
-          <div className={styles.progressList}>
-            {pulseMetrics.map((metric) => (
-              <div key={metric.id} className={styles.progressItem}>
-                <div className={styles.progressMeta}>
-                  <span>
-                    {metric.label} ({metric.openCount} open)
-                  </span>
-                  <span className={styles.progressPct}>{metric.pct}%</span>
-                </div>
-                <div className={styles.progressTrack} aria-hidden="true">
-                  <div className={styles.progressFill} style={{ width: `${metric.pct}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card title="Quick App Jump" subtitle="Move across tools without losing context">
-          <div className={styles.jumpList}>
-            {visibleNavModules.map((mod) => {
-              const Icon = mod.icon;
-              const tone = MODULE_TONES[mod.id] ?? 'plum';
-              return (
-                <button
-                  key={mod.id}
-                  type="button"
-                  className={styles.jumpButton}
-                  onClick={() => onSelectView(mod.id)}
-                >
-                  <span className={styles.jumpLeft}>
-                    <IconMedallion tone={tone}>
-                      <Icon />
-                    </IconMedallion>
-                    <span>{mod.label}</span>
-                  </span>
-                  <ArrowRightIcon />
-                </button>
-              );
-            })}
-          </div>
-        </Card>
-
-        <Card
-          title="Recent Wins"
-          subtitle="Cleared tasks from your sprint"
-          headerAction={
-            clearedItems.length > 0 ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setClearedIds([]);
-                  setCelebrationNote(null);
-                }}
-              >
-                Reset
-              </Button>
-            ) : undefined
-          }
-        >
-          {clearedItems.length > 0 ? (
-            <div className={styles.clearedList}>
-              {clearedItems.map((win) => (
-                <div key={win.id} className={styles.clearedItem}>
-                  <span>✓ {win.title}</span>
-                  <StatusTag tone="success">Done</StatusTag>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              title="Ready for your first win"
-              description="Check off any item in Today’s Attention Queue to build momentum."
-            />
-          )}
-        </Card>
-      </div>
+      <HomeBottomGrid
+        pulseMetrics={pulseMetrics}
+        visibleModules={visibleModules}
+        clearedItems={clearedItems}
+        onSelectView={onSelectView}
+        onResetCleared={handleResetAllCleared}
+      />
     </div>
   );
 }
