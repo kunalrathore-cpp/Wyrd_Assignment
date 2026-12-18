@@ -11,6 +11,7 @@ export interface TableRowProps {
   metaRight?: string;
   highlight?: 'none' | 'danger' | 'warning';
   onClick?: () => void;
+  rowAction?: ReactNode;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ export function TableRow({
   metaRight,
   highlight = 'none',
   onClick,
+  rowAction,
   className,
 }: TableRowProps) {
   const classes = cx(
@@ -61,6 +63,7 @@ export function TableRow({
       ) : (
         <div className={classes}>{inner}</div>
       )}
+      {rowAction && <div className={styles.rowAction}>{rowAction}</div>}
     </div>
   );
 }
