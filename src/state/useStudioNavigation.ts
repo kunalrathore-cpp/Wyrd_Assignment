@@ -39,7 +39,7 @@ function readStateFromUrl(): StudioNavState {
   };
 }
 
-function writeStateToUrl(state: StudioNavState): void {
+function syncUrl(state: StudioNavState, mode: 'push' | 'replace'): void {
   const params = new URLSearchParams(window.location.search);
 
   if (state.view === DEFAULT_VIEW) params.delete('view');
@@ -54,17 +54,24 @@ function writeStateToUrl(state: StudioNavState): void {
   const query = params.toString();
   const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
   const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (nextUrl !== currentUrl) {
+  if (nextUrl === currentUrl) return;
+
+  if (mode === 'push') {
+    window.history.pushState(null, '', nextUrl);
+  } else {
     window.history.replaceState(null, '', nextUrl);
   }
 }
 
-/** URL-synchronized navigation state for view switching, client context, and role scoping. */
+/**
+ * URL-synchronized navigation state supporting browser Back/Forward history,
+ * page reloads, client focus, and role scoping.
+ */
 export function useStudioNavigation() {
   const [navState, setNavState] = useState<StudioNavState>(readStateFromUrl);
 
   useEffect(() => {
-    writeStateToUrl(navState);
+    syncUrl(navState, 'replace');
   }, [navState]);
 
   useEffect(() => {
@@ -73,26 +80,48 @@ export function useStudioNavigation() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const setView = useCallback((view: WorkspaceView) => {
-    setNavState((prev) => ({ ...prev, view }));
+  const navigate = useCallback((updater: (prev: StudioNavState) => StudioNavState) => {
+    setNavState((prev) => {
+      const next = updater(prev);
+      if (
+        next.view === prev.view &&
+        next.role === prev.role &&
+        next.clientId === prev.clientId
+      ) {
+        return prev;
+      }
+      syncUrl(next, 'push');
+      return next;
+    });
   }, []);
 
-  const setRole = useCallback((role: RoleLens) => {
-    setNavState((prev) => ({ ...prev, role }));
-  }, []);
+  const setView = useCallback(
+    (view: WorkspaceView) => navigate((prev) => ({ ...prev, view })),
+    [navigate],
+  );
 
-  const setClientId = useCallback((clientId: string) => {
-    if (!CLIENT_MAP.has(clientId)) return;
-    setNavState((prev) => ({ ...prev, clientId }));
-  }, []);
+  const setRole = useCallback(
+    (role: RoleLens) => navigate((prev) => ({ ...prev, role })),
+    [navigate],
+  );
 
-  const openClientCall = useCallback((clientId: string) => {
-    setNavState((prev) => ({
-      ...prev,
-      view: 'client-call',
-      clientId: CLIENT_MAP.has(clientId) ? clientId : prev.clientId,
-    }));
-  }, []);
+  const setClientId = useCallback(
+    (clientId: string) => {
+      if (!CLIENT_MAP.has(clientId)) return;
+      navigate((prev) => ({ ...prev, clientId }));
+    },
+    [navigate],
+  );
+
+  const openClientCall = useCallback(
+    (clientId: string) =>
+      navigate((prev) => ({
+        ...prev,
+        view: 'client-call',
+        clientId: CLIENT_MAP.has(clientId) ? clientId : prev.clientId,
+      })),
+    [navigate],
+  );
 
   return {
     view: navState.view,

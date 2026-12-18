@@ -25,6 +25,7 @@ import styles from './ModulePage.module.css';
 
 interface ModulePageProps {
   module: AppModule;
+  clearedSet: ReadonlySet<string>;
   onOpenClientCall: (clientId: string) => void;
 }
 
@@ -144,7 +145,7 @@ function getModuleRows(module: AppModule): ModuleRow[] {
 }
 
 /** Unified, consistent view for any of the 5 modules using strictly Design System primitives. */
-export function ModulePage({ module, onOpenClientCall }: ModulePageProps) {
+export function ModulePage({ module, clearedSet, onOpenClientCall }: ModulePageProps) {
   const [ownerFilter, setOwnerFilter] = useState<OwnershipFilter>('all');
   const [query, setQuery] = useState('');
 
@@ -211,37 +212,44 @@ export function ModulePage({ module, onOpenClientCall }: ModulePageProps) {
 
         {visibleRows.length > 0 ? (
           <div className={styles.tableBox}>
-            {visibleRows.map((row) => (
-              <TableRow
-                key={row.id}
-                title={row.title}
-                subtitle={row.subtitle}
-                metric={row.metric}
-                metaRight={row.due}
-                highlight={row.waitingOn === 'us' && row.tone === 'danger' ? 'danger' : 'none'}
-                onClick={row.clientId ? () => onOpenClientCall(row.clientId as string) : undefined}
-                tags={
-                  <>
-                    <StatusTag tone={row.waitingOn === 'us' ? 'danger' : 'warning'} withDot>
-                      {row.waitingOn === 'us' ? 'Waiting on us' : 'Waiting on client'}
-                    </StatusTag>
-                    <StatusTag tone={row.tone}>{row.statusLabel}</StatusTag>
-                  </>
-                }
-                rowAction={
-                  row.clientId ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      rightIcon={<ArrowRightIcon />}
-                      onClick={() => onOpenClientCall(row.clientId as string)}
-                    >
-                      Call Brief
-                    </Button>
-                  ) : undefined
-                }
-              />
-            ))}
+            {visibleRows.map((row) => {
+              const isCleared = clearedSet.has(row.id);
+              return (
+                <TableRow
+                  key={row.id}
+                  title={row.title}
+                  subtitle={row.subtitle}
+                  metric={row.metric}
+                  metaRight={row.due}
+                  highlight={
+                    !isCleared && row.waitingOn === 'us' && row.tone === 'danger' ? 'danger' : 'none'
+                  }
+                  onClick={row.clientId ? () => onOpenClientCall(row.clientId as string) : undefined}
+                  tags={
+                    <>
+                      <StatusTag tone={row.waitingOn === 'us' ? 'danger' : 'warning'} withDot>
+                        {row.waitingOn === 'us' ? 'Waiting on us' : 'Waiting on client'}
+                      </StatusTag>
+                      <StatusTag tone={isCleared ? 'success' : row.tone}>
+                        {isCleared ? 'Cleared today' : row.statusLabel}
+                      </StatusTag>
+                    </>
+                  }
+                  rowAction={
+                    row.clientId ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        rightIcon={<ArrowRightIcon />}
+                        onClick={() => onOpenClientCall(row.clientId as string)}
+                      >
+                        Call Brief
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              );
+            })}
           </div>
         ) : (
           <EmptyState

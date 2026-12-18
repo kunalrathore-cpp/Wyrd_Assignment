@@ -32,7 +32,7 @@ export function StudioPulseRing({
 
   return (
     <div className={styles.ringWrap} role="img" aria-label={`${clamped}% ${caption}`}>
-      <svg className={styles.ringSvg} viewBox="0 0 72 72" aria-hidden="true">
+      <svg className={styles.ringSvg} width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
         <defs>
           <linearGradient id="wyrdPulseGradient" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="var(--brand-primary)" />
@@ -62,6 +62,8 @@ export function SidebarStudioArtwork() {
   return (
     <svg
       className={styles.sidebarArt}
+      width="220"
+      height="96"
       viewBox="0 0 220 96"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
@@ -97,6 +99,8 @@ export function HeroDeskIllustration() {
   return (
     <svg
       className={styles.heroIllus}
+      width="210"
+      height="112"
       viewBox="0 0 210 112"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

@@ -26,6 +26,7 @@ interface AppShellProps {
   role: RoleLens;
   theme: ThemeMode;
   accent: AccentThemeId;
+  clearedSet: ReadonlySet<string>;
   onSelectView: (view: WorkspaceView) => void;
   onChangeRole: (role: RoleLens) => void;
   onToggleTheme: (event?: MouseEvent<HTMLButtonElement>) => void;
@@ -44,6 +45,7 @@ export function AppShell({
   role,
   theme,
   accent,
+  clearedSet,
   onSelectView,
   onChangeRole,
   onToggleTheme,
@@ -53,7 +55,7 @@ export function AppShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  const badgeCounts = getModuleBadgeCounts(role);
+  const badgeCounts = getModuleBadgeCounts(role, clearedSet);
   const visibleModules = getVisibleModuleNavItems(role);
   const isAllowedView = isViewAllowedForRole(view, role);
 

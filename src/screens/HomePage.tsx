@@ -34,23 +34,34 @@ import { HomeSprintSection } from './homeSections/HomeSprintSection';
 
 interface HomePageProps {
   role: RoleLens;
+  clearedIds: readonly string[];
+  clearedSet: ReadonlySet<string>;
+  celebrationNote: { id: string; title: string } | null;
+  onMarkCleared: (id: string, title: string) => void;
+  onRestoreItem: (id: string) => void;
+  onResetCleared: () => void;
   onSelectView: (view: WorkspaceView) => void;
   onOpenClientCall: (clientId: string) => void;
 }
 
 type HomeQueueTab = 'all' | 'us' | 'client' | 'cleared';
 
-/** Screen 1 — Daily 10 AM Studio Triage across active apps with interactive progress pulse. */
-export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps) {
+/** Screen 1 — Daily 10 AM Studio Triage across active apps with persistent interactive pulse. */
+export function HomePage({
+  role,
+  clearedIds,
+  clearedSet,
+  celebrationNote,
+  onMarkCleared,
+  onRestoreItem,
+  onResetCleared,
+  onSelectView,
+  onOpenClientCall,
+}: HomePageProps) {
   const [queueTab, setQueueTab] = useState<HomeQueueTab>('all');
   const [query, setQuery] = useState('');
-  const [clearedIds, setClearedIds] = useState<string[]>([]);
-  const [celebrationNote, setCelebrationNote] = useState<{ id: string; title: string } | null>(
-    null,
-  );
 
   const allItems = useMemo(() => buildAttentionQueue(role), [role]);
-  const clearedSet = useMemo(() => new Set(clearedIds), [clearedIds]);
   const activeItems = useMemo(
     () => allItems.filter((item) => !clearedSet.has(item.id)),
     [allItems, clearedSet],
@@ -99,19 +110,8 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
   const nextCallClient = CLIENTS[0]!;
   const visibleModules = useMemo(() => getVisibleModuleNavItems(role), [role]);
 
-  const handleMarkDone = (id: string, title: string) => {
-    setClearedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-    setCelebrationNote({ id, title });
-  };
-
-  const handleUndoClear = (id: string) => {
-    setClearedIds((prev) => prev.filter((entry) => entry !== id));
-    setCelebrationNote(null);
-  };
-
   const handleResetAllCleared = () => {
-    setClearedIds([]);
-    setCelebrationNote(null);
+    onResetCleared();
     setQueueTab('all');
   };
 
@@ -223,11 +223,7 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
           title={`Nice momentum! Cleared "${celebrationNote.title}"`}
           description={`Studio readiness rose to ${readinessPct}% — keep rolling or undo anytime.`}
           action={
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => handleUndoClear(celebrationNote.id)}
-            >
+            <Button variant="secondary" size="sm" onClick={() => onRestoreItem(celebrationNote.id)}>
               Undo
             </Button>
           }
@@ -294,7 +290,7 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
                   }
                   rowAction={
                     isCleared ? (
-                      <Button variant="ghost" size="sm" onClick={() => handleUndoClear(item.id)}>
+                      <Button variant="ghost" size="sm" onClick={() => onRestoreItem(item.id)}>
                         Restore
                       </Button>
                     ) : (
@@ -302,7 +298,7 @@ export function HomePage({ role, onSelectView, onOpenClientCall }: HomePageProps
                         variant="secondary"
                         size="sm"
                         leftIcon={<CheckCircleIcon width={14} height={14} />}
-                        onClick={() => handleMarkDone(item.id, item.title)}
+                        onClick={() => onMarkCleared(item.id, item.title)}
                       >
                         Done
                       </Button>

@@ -235,9 +235,12 @@ export function buildClientCallBrief(clientId: string, role: RoleLens): ClientCa
   return { client, projects, invoices, hiring, deals, waitingOnUs, waitingOnClient };
 }
 
-/** Computes sidebar attention badge count per module for quick wayfinding. */
-export function getModuleBadgeCounts(role: RoleLens): Record<AppModule, number> {
-  const queue = buildAttentionQueue(role);
+/** Computes sidebar attention badge count per module, excluding items cleared today. */
+export function getModuleBadgeCounts(
+  role: RoleLens,
+  clearedSet?: ReadonlySet<string>,
+): Record<AppModule, number> {
+  const queue = buildAttentionQueue(role).filter((item) => !clearedSet?.has(item.id));
   return {
     projects: queue.filter((i) => i.sourceApp === 'projects').length,
     clients: CLIENTS.length,
