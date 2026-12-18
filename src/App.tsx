@@ -1,7 +1,7 @@
+import { ClientCallPage } from './screens/ClientCallPage';
 import { DesignSystemPage } from './screens/DesignSystemPage';
 import { HomePage } from './screens/HomePage';
 import { ModulePage } from './screens/ModulePage';
-import { ClientCallPreview } from './screens/StepPreviewScreens';
 import { AppShell } from './shell/AppShell';
 import { useAccentTheme } from './state/useAccentTheme';
 import { useStudioNavigation } from './state/useStudioNavigation';
@@ -10,7 +10,8 @@ import { useTheme } from './state/useTheme';
 export function App() {
   const [theme, toggleTheme] = useTheme();
   const [accent, setAccent] = useAccentTheme();
-  const { view, role, clientId, setView, setRole, openClientCall } = useStudioNavigation();
+  const { view, role, clientId, setView, setRole, setClientId, openClientCall } =
+    useStudioNavigation();
 
   return (
     <AppShell
@@ -28,7 +29,12 @@ export function App() {
       ) : view === 'design-system' ? (
         <DesignSystemPage accent={accent} onChangeAccent={setAccent} />
       ) : view === 'client-call' ? (
-        <ClientCallPreview role={role} clientId={clientId} onSelectView={setView} />
+        <ClientCallPage
+          role={role}
+          clientId={clientId}
+          onSelectClient={setClientId}
+          onSelectView={setView}
+        />
       ) : (
         <ModulePage module={view} onOpenClientCall={openClientCall} />
       )}
